@@ -82,6 +82,8 @@
   .voucher .to b { font-weight: 700; }
   .voucher .money { margin: 4px 0; font-size: clamp(46px, 16vw, 72px); font-weight: 700; color: #b3262f; line-height: 1.1; }
   .voucher .money small { font-size: .38em; color: #3a1f12; margin-left: 6px; }
+  .amtbtn { margin: 4px 0 6px; padding: 9px 18px; border: 2px dashed #b3262f; border-radius: 999px; background: rgba(179, 38, 47, .08); color: #8a1c24; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+  .amtbtn.shown { border-style: solid; background: #b3262f; color: #fff; cursor: default; }
   .voucher .meta { font-size: 12px; opacity: .65; }
 
   .letter { margin-top: 22px; padding: 18px 20px; background: rgba(255,255,255,.07); border-radius: 14px; text-align: left; font-weight: 300; line-height: 1.8; white-space: pre-line; }
@@ -180,6 +182,7 @@
       <p class="to">มอบให้ <b>น้องมูมู้</b> สุดที่รัก</p>
       <div class="vicon" id="vIcon"></div>
       <div class="money" id="vMain"></div>
+      <button class="amtbtn" id="vAmtBtn" hidden></button>
       <div class="meta" id="meta"></div>
     </div>
     <div class="letter" id="letter"></div>
@@ -295,12 +298,18 @@ async function reveal(state, animate) {
   if (prize.type === "cash") {
     $("vIcon").textContent = "💰";
     $("vMain").className = "money";
+    $("vAmtBtn").hidden = true;
     $("vMain").innerHTML = '<span id="money">0</span><small>บาท</small>';
     countUp(prize.amount, animate ? 1600 : 0);
   } else {
     $("vIcon").textContent = prize.icon;
     $("vMain").className = "money item";
     $("vMain").textContent = prize.title;
+    const ab = $("vAmtBtn");
+    ab.hidden = false;
+    ab.classList.remove("shown");
+    ab.textContent = "💸 จำนวนเงิน (แตะดู)";
+    ab.onclick = () => { ab.textContent = "💸 " + fmt(prize.amount) + " บาท"; ab.classList.add("shown"); };
   }
   if (animate) { burst(); setTimeout(burst, 700); }
 
