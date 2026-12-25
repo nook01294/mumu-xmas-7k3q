@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Merry Christmas, น้องมูมู้</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg1: #0b1d3a;
+    --bg2: #1c0f2e;
+    --gold: #ffd36b;
+    --red: #e63946;
+    --green: #2a9d5c;
+    --text: #fff8ec;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: "Prompt", system-ui, sans-serif;
+    color: var(--text);
+    background: radial-gradient(ellipse at top, var(--bg1), var(--bg2) 80%) fixed;
+    overflow-x: hidden;
+  }
+  canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 50; }
+  canvas#snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+
+  main { position: relative; z-index: 1; max-width: 560px; margin: 0 auto; padding: 28px 16px 60px; text-align: center; }
+
+  .star { font-size: 44px; cursor: pointer; display: inline-block; user-select: none; animation: twinkle 2.4s ease-in-out infinite; filter: drop-shadow(0 0 14px var(--gold)); }
+  @keyframes twinkle { 50% { transform: scale(1.15) rotate(8deg); filter: drop-shadow(0 0 24px var(--gold)); } }
+
+  h1 { margin: 6px 0 4px; font-size: clamp(30px, 9vw, 46px); font-weight: 700; line-height: 1.15; }
+  h1 span { color: var(--gold); text-shadow: 0 0 18px rgba(255, 211, 107, .55); }
+  .sub { margin: 0 0 26px; font-weight: 300; opacity: .85; }
+
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .gift { position: relative; aspect-ratio: 1 / 1.05; border: 0; padding: 0; background: none; cursor: pointer; color: inherit; font: inherit; }
+  .gift:disabled { cursor: default; }
+  .gift .body, .gift .lid { position: absolute; left: 0; right: 0; border-radius: 10px; background: var(--c); }
+  .gift .body { top: 28%; bottom: 0; box-shadow: inset 0 -14px 0 rgba(0,0,0,.14), 0 8px 18px rgba(0,0,0,.35); }
+  .gift .lid { top: 14%; height: 20%; left: -5%; right: -5%; z-index: 2; box-shadow: 0 4px 10px rgba(0,0,0,.3); transition: transform .6s cubic-bezier(.3,1.5,.5,1), opacity .5s; transform-origin: left bottom; }
+  .gift .body::before, .gift .lid::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 18%; transform: translateX(-50%); background: var(--r); }
+  .gift .lid::before { border-radius: 2px; }
+  .gift .bow { position: absolute; top: 0; left: 50%; transform: translateX(-50%); font-size: 34px; z-index: 3; transition: transform .6s, opacity .4s; }
+  .gift .num { position: absolute; left: 0; right: 0; bottom: 10%; font-weight: 700; font-size: 22px; z-index: 3; text-shadow: 0 2px 4px rgba(0,0,0,.35); }
+  .gift .amt { position: absolute; left: 0; right: 0; top: 52%; transform: translateY(-50%) scale(.4); opacity: 0; font-weight: 700; font-size: clamp(15px, 4.6vw, 22px); z-index: 3; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.5); transition: .5s .15s; }
+  .gift.open .lid { transform: translateY(-70%) rotate(-24deg); opacity: .0; }
+  .gift.open .bow { transform: translate(-50%, -90%) scale(.6); opacity: 0; }
+  .gift.open .num { opacity: 0; }
+  .gift.open .amt { opacity: 1; transform: translateY(-50%) scale(1); }
+  .gift.dim { filter: grayscale(.5) brightness(.6); }
+  .gift.chosen { animation: glow 1.4s ease-in-out infinite; }
+  @keyframes glow { 50% { filter: drop-shadow(0 0 16px var(--gold)); } }
+  .grid.ready .gift:not(:disabled):hover { transform: translateY(-4px) rotate(-2deg); }
+  .gift { transition: transform .2s; }
+  .gift.shake { animation: shake .45s infinite; }
+  @keyframes shake { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-7deg); } 75% { transform: rotate(7deg); } }
+  .gift:nth-child(1) { --c: #d62839; --r: #ffd36b; }
+  .gift:nth-child(2) { --c: #1f8a4c; --r: #f5f5f5; }
+  .gift:nth-child(3) { --c: #3a6ea5; --r: #ffd36b; }
+  .gift:nth-child(4) { --c: #8e44ad; --r: #ffe9a8; }
+  .gift:nth-child(5) { --c: #e07a1f; --r: #fff; }
+  .gift:nth-child(6) { --c: #c2185b; --r: #ffd36b; }
+
+  .hint { margin-top: 22px; font-weight: 300; opacity: .8; min-height: 1.5em; }
+
+  #count { position: fixed; inset: 0; z-index: 40; display: none; align-items: center; justify-content: center; background: rgba(5, 8, 20, .72); backdrop-filter: blur(4px); font-size: 40vw; font-weight: 700; color: var(--gold); text-shadow: 0 0 40px rgba(255, 211, 107, .7); }
+  #count.show { display: flex; }
+  #count b { animation: pop .9s ease-out; }
+  @keyframes pop { 0% { transform: scale(.3); opacity: 0; } 40% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); opacity: .85; } }
+
+  #result { display: none; margin-top: 30px; }
+  #result.show { display: block; animation: rise .8s ease-out; }
+  @keyframes rise { from { opacity: 0; transform: translateY(26px); } }
+  .voucher { position: relative; background: linear-gradient(135deg, #fff8ec, #ffe9b8); color: #3a1f12; border-radius: 18px; padding: 24px 20px; box-shadow: 0 14px 40px rgba(0,0,0,.45); border: 3px dashed #d4a537; }
+  .voucher::before, .voucher::after { content: ""; position: absolute; top: 50%; width: 26px; height: 26px; border-radius: 50%; background: var(--bg2); transform: translateY(-50%); }
+  .voucher::before { left: -15px; } .voucher::after { right: -15px; }
+  .voucher .tag { letter-spacing: .3em; font-size: 12px; font-weight: 600; color: #b3262f; }
+  .voucher .to { margin: 8px 0 0; font-weight: 300; }
+  .voucher .to b { font-weight: 700; }
+  .voucher .money { margin: 4px 0; font-size: clamp(46px, 16vw, 72px); font-weight: 700; color: #b3262f; line-height: 1.1; }
+  .voucher .money small { font-size: .38em; color: #3a1f12; margin-left: 6px; }
+  .voucher .meta { font-size: 12px; opacity: .65; }
+
+  .letter { margin-top: 22px; padding: 18px 20px; background: rgba(255,255,255,.07); border-radius: 14px; text-align: left; font-weight: 300; line-height: 1.8; white-space: pre-line; }
+  .more { margin-top: 18px; padding: 12px 22px; border: 1px solid var(--gold); border-radius: 999px; background: rgba(255, 211, 107, .12); color: var(--gold); font: inherit; font-weight: 600; cursor: pointer; }
+  .more:disabled { opacity: .6; cursor: default; }
+  .snap { margin-top: 14px; font-size: 13px; opacity: .7; }
+
+  #secret { display: none; margin-top: 20px; padding: 14px 16px; border-radius: 12px; background: rgba(255, 211, 107, .14); border: 1px solid var(--gold); }
+  #secret.show { display: block; animation: rise .6s; }
+
+  .tree { font-size: 26px; letter-spacing: 6px; margin-top: 34px; opacity: .9; }
+  .screen { display: none; }
+  .screen.active { display: block; animation: fadein .8s ease-out; }
+  @keyframes fadein { from { opacity: 0; } }
+
+  #intro { position: relative; z-index: 1; min-height: 100vh; min-height: 100svh; text-align: center; padding: 20px 16px 36px; overflow: hidden; }
+  #intro.active { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .sleigh { position: absolute; top: 3%; left: 0; font-size: 34px; white-space: nowrap; animation: fly 16s linear infinite; }
+  @keyframes fly { from { transform: translateX(105vw); } to { transform: translateX(-70vw); } }
+  .intro-en { font-size: clamp(16px, 5vw, 22px); color: var(--gold); letter-spacing: .28em; font-weight: 300; margin: 26px 0 0; }
+  .intro-title { font-size: clamp(34px, 10.5vw, 58px); font-weight: 700; margin: 4px 0 0; line-height: 1.15; }
+  .intro-title span { color: var(--gold); text-shadow: 0 0 20px rgba(255, 211, 107, .55); }
+  #intro .sub { margin: 8px 0 0; }
+  .scene { display: flex; align-items: flex-end; justify-content: center; gap: 2px; margin: 8px 0 18px; }
+  .scene .pal { font-size: clamp(46px, 14vw, 74px); line-height: 1; animation: bob 2.6s ease-in-out infinite; }
+  .scene .pal.r { animation-delay: .9s; }
+  @keyframes bob { 50% { transform: translateY(-9px) rotate(-3deg); } }
+  #treeSvg { width: min(58vw, 250px); height: auto; cursor: pointer; filter: drop-shadow(0 0 18px rgba(42, 157, 92, .4)); }
+  .light { animation: blink 1.6s ease-in-out infinite; }
+  @keyframes blink { 50% { opacity: .2; } }
+  .cta { padding: 15px 30px; border: 0; border-radius: 999px; font: inherit; font-size: 18px; font-weight: 700; color: #4a1208; background: linear-gradient(135deg, #ffe38f, #ffb84a); box-shadow: 0 8px 26px rgba(255, 184, 74, .45); cursor: pointer; animation: pulse 1.8s ease-in-out infinite; }
+  @keyframes pulse { 50% { transform: scale(1.06); } }
+  .tiny { margin-top: 14px; font-size: 13px; font-weight: 300; opacity: .65; }
+
+  .gift .amt.item { font-size: clamp(10px, 3vw, 13px); line-height: 1.25; padding: 0 4px; }
+  .gift .amt .ico { display: block; font-size: clamp(22px, 7vw, 32px); line-height: 1.1; }
+  .vicon { font-size: 40px; margin-top: 6px; }
+  .money.item { font-size: clamp(24px, 7.5vw, 34px); line-height: 1.3; margin: 8px 0; }
+  .voucher .alt { margin-top: 8px; padding: 8px 12px; border-radius: 10px; background: rgba(179, 38, 47, .1); font-size: 14px; font-weight: 600; color: #8a1c24; }
+  .voucher .alt:empty { display: none; }
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<canvas id="fx"></canvas>
+
+<section id="intro" class="screen">
+  <div class="sleigh">🦌🦌🦌🛷</div>
+  <div class="intro-en">MERRY CHRISTMAS</div>
+  <h1 class="intro-title">สุขสันต์<span>วันคริสต์มาส</span></h1>
+  <p class="sub">ถึง <b>น้องมูมู้</b> 💕</p>
+
+  <div class="scene">
+    <div class="pal l">🦌</div>
+    <svg id="treeSvg" viewBox="0 0 200 262" role="img" aria-label="ต้นคริสต์มาส">
+      <text x="100" y="38" font-size="44" text-anchor="middle" fill="#ffd36b">★</text>
+      <polygon points="100,34 56,104 144,104" fill="#1f8a4c"/>
+      <polygon points="100,72 42,152 158,152" fill="#27a05a"/>
+      <polygon points="100,116 26,206 174,206" fill="#31b369"/>
+      <rect x="90" y="206" width="20" height="28" fill="#7a4a2b"/>
+      <g>
+        <circle class="light" cx="88" cy="70" r="4" fill="#e63946"/>
+        <circle class="light" cx="108" cy="88" r="4" fill="#ffd36b" style="animation-delay:.3s"/>
+        <circle class="light" cx="76" cy="98" r="4" fill="#4cc9f0" style="animation-delay:.6s"/>
+        <circle class="light" cx="70" cy="128" r="4.5" fill="#ffd36b" style="animation-delay:.9s"/>
+        <circle class="light" cx="104" cy="122" r="4.5" fill="#e63946" style="animation-delay:.2s"/>
+        <circle class="light" cx="132" cy="140" r="4.5" fill="#4cc9f0" style="animation-delay:.5s"/>
+        <circle class="light" cx="52" cy="176" r="5" fill="#e63946" style="animation-delay:.7s"/>
+        <circle class="light" cx="88" cy="166" r="5" fill="#4cc9f0" style="animation-delay:.1s"/>
+        <circle class="light" cx="120" cy="176" r="5" fill="#ffd36b" style="animation-delay:.4s"/>
+        <circle class="light" cx="148" cy="192" r="5" fill="#e63946" style="animation-delay:.8s"/>
+        <circle class="light" cx="72" cy="196" r="5" fill="#ffd36b" style="animation-delay:1s"/>
+        <circle class="light" cx="104" cy="194" r="5" fill="#4cc9f0" style="animation-delay:.35s"/>
+      </g>
+      <rect x="34" y="232" width="34" height="28" rx="3" fill="#d62839"/><rect x="49" y="232" width="4" height="28" fill="#ffd36b"/><rect x="34" y="243" width="34" height="4" fill="#ffd36b"/>
+      <rect x="74" y="240" width="28" height="20" rx="3" fill="#3a6ea5"/><rect x="86" y="240" width="4" height="20" fill="#fff"/>
+      <rect x="130" y="228" width="38" height="32" rx="3" fill="#8e44ad"/><rect x="146" y="228" width="4" height="32" fill="#ffe9a8"/><rect x="130" y="241" width="38" height="4" fill="#ffe9a8"/>
+      <rect x="106" y="244" width="22" height="16" rx="3" fill="#e07a1f"/><rect x="115" y="244" width="4" height="16" fill="#fff"/>
+    </svg>
+    <div class="pal r">🎅</div>
+  </div>
+
+  <button class="cta" id="openBtn">แกะของขวัญกันเลย 🎁</button>
+  <div class="tiny">แตะที่ต้นคริสต์มาสดูสิ ✨</div>
+</section>
+
+<main id="game" class="screen">
+  <div class="star" id="star" title="">⭐</div>
+  <h1>Merry <span>Christmas</span><br>น้องมูมู้ 🎄</h1>
+  <p class="sub" id="sub">มีของขวัญ 6 กล่อง เลือกได้ 1 กล่องเท่านั้นนะ ลองใช้ใจเลือกดู 🎁</p>
+
+  <div class="grid ready" id="grid"></div>
+  <div class="hint" id="hint">แตะกล่องที่ใช่ที่สุดเลย</div>
+
+  <section id="result">
+    <div class="voucher">
+      <div class="tag">GIFT VOUCHER</div>
+      <p class="to">มอบให้ <b>น้องมูมู้</b> สุดที่รัก</p>
+      <div class="vicon" id="vIcon"></div>
+      <div class="money" id="vMain"></div>
+      <div class="alt" id="vAlt"></div>
+      <div class="meta" id="meta"></div>
+    </div>
+    <div class="letter" id="letter"></div>
+    <button class="more" id="showAll" hidden>🎁 ดูว่ากล่องอื่นมีอะไรบ้าง</button>
+    <div class="snap">📸 แคปหน้าจอนี้ไว้เป็นหลักฐานมาเบิกได้เลยนะ</div>
+  </section>
+
+  <div id="secret"></div>
+  <div class="tree">🎄 ❄️ 🎁 ❄️ 🎄</div>
+</main>
+
+<div id="count"><b id="countNum">3</b></div>
+
+<script>
+/* ======================= ตั้งค่า (แก้ตรงนี้ได้) ======================= */
+// type "cash" = เงินสด | type "item" = ของรางวัล (amount = จำนวนเงินสดที่แลกแทนได้)
+const PRIZES = [
+  { type: "cash", amount: 10000 },
+  { type: "item", icon: "🏝️", title: "ตั๋วไปเที่ยว 2 วัน 1 คืน", short: "ทริป 2 วัน 1 คืน", amount: 8000 },
+  { type: "item", icon: "🛍️", title: "พาไปซื้อของ วงเงินที่ตกลงกัน", short: "พาไปช้อป", amount: 5000 },
+  { type: "cash", amount: 4000 },
+  { type: "cash", amount: 3000 },
+  { type: "cash", amount: 3000 },
+]; // 6 กล่อง
+const NAME = "น้องมูมู้";
+const LETTER =
+`ขอบคุณที่อยู่ข้างกันมาตลอดทั้งปีนะ
+ขอให้ปีหน้าเป็นปีที่ดีของเรา
+สุขภาพแข็งแรง ยิ้มเยอะๆ แล้วก็เที่ยวด้วยกันอีกเยอะๆ
+
+รักนะ — จากคนที่ชอบเห็นน้องมูมู้ยิ้ม 💌`;
+const SECRET_MSG = "🌟 เจอแล้ว! ของลับ: คูปอง \"ให้ไปเลือกร้านอาหารมื้อหน้าได้ 1 ครั้ง ไม่มีบ่น\" 🍽️";
+const KEY = "mumu-xmas-2026-v2";
+/* ===================================================================== */
+
+const $ = (id) => document.getElementById(id);
+const fmt = (n) => n.toLocaleString("th-TH");
+const grid = $("grid");
+
+if (location.search.includes("reset")) { try { localStorage.removeItem(KEY); } catch (e) {} }
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } };
+const save = (s) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} };
+
+let busy = false;
+const gifts = PRIZES.map((_, i) => {
+  const b = document.createElement("button");
+  b.className = "gift";
+  b.setAttribute("aria-label", "กล่องที่ " + (i + 1));
+  b.innerHTML = '<div class="lid"></div><div class="body"></div><div class="bow">🎀</div><div class="num">' + (i + 1) + '</div><div class="amt"></div>';
+  b.addEventListener("click", () => pick(i));
+  grid.appendChild(b);
+  return b;
+});
+
+function shuffle(a) {
+  a = a.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = crypto.getRandomValues(new Uint32Array(1))[0] % (i + 1);
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function setAmt(i, p) {
+  const el = gifts[i].querySelector(".amt");
+  el.classList.toggle("item", p.type === "item");
+  el.innerHTML = p.type === "cash" ? '<span class="ico">💰</span>' + fmt(p.amount) : '<span class="ico">' + p.icon + "</span>" + p.short;
+}
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function pick(i) {
+  if (busy) return;
+  busy = true;
+  gifts.forEach((g) => (g.disabled = true));
+  gifts[i].classList.add("shake");
+  $("hint").textContent = "ใจเต้นแรงไหม... 💓";
+  const c = $("count");
+  c.classList.add("show");
+  for (const n of [3, 2, 1]) {
+    const el = $("countNum");
+    el.textContent = n;
+    el.style.animation = "none"; void el.offsetWidth; el.style.animation = "";
+    await sleep(900);
+  }
+  c.classList.remove("show");
+  gifts[i].classList.remove("shake");
+
+  const layout = shuffle(PRIZES.map((_, k) => k)); // layout[กล่อง] = index ของรางวัล
+  const state = { box: i, layout, at: new Date().toISOString() };
+  save(state);
+  await reveal(state, true);
+}
+
+async function reveal(state, animate) {
+  const { box, layout } = state;
+  gifts.forEach((g) => (g.disabled = true));
+  const prize = PRIZES[layout[box]];
+  setAmt(box, prize);
+  $("grid").classList.remove("ready");
+  const g = gifts[box];
+  g.classList.add("open", "chosen");
+  if (animate) { burst(); await sleep(900); }
+
+  $("hint").textContent = prize.amount === Math.max(...PRIZES.map((x) => x.amount)) ? "🎉 แจ็คพอตแตก!!! 🎉" : "ยินดีด้วยนะ น้องมูมู้ 🎉";
+  $("sub").textContent = "นี่คือของขวัญของน้องมูมู้";
+
+  const d = new Date(state.at);
+  $("meta").textContent = "กล่องที่ " + (box + 1) + " · " + d.toLocaleDateString("th-TH", { day: "numeric", month: "long", year: "numeric" }) + " · #" + (btoa(state.at).slice(-6).toUpperCase());
+  $("letter").textContent = LETTER;
+  $("result").classList.add("show");
+  if (prize.type === "cash") {
+    $("vIcon").textContent = "💰";
+    $("vMain").className = "money";
+    $("vMain").innerHTML = '<span id="money">0</span><small>บาท</small>';
+    $("vAlt").textContent = "";
+    countUp(prize.amount, animate ? 1600 : 0);
+  } else {
+    $("vIcon").textContent = prize.icon;
+    $("vMain").className = "money item";
+    $("vMain").textContent = prize.title;
+    $("vAlt").textContent = "💸 หรือจะเลือกรับเป็นเงินสด " + fmt(prize.amount) + " บาท แทนก็ได้นะ";
+  }
+  if (animate) { burst(); setTimeout(burst, 700); }
+
+  const btn = $("showAll");
+  btn.hidden = false;
+  if (state.all) await revealAll(state, false);
+  else btn.onclick = () => revealAll(state, true);
+  if (animate) setTimeout(() => $("result").scrollIntoView({ behavior: "smooth", block: "center" }), 300);
+}
+
+async function revealAll(state, animate) {
+  const { box, layout } = state;
+  const btn = $("showAll");
+  btn.disabled = true;
+  btn.textContent = "กล่องอื่นๆ มีของแบบนี้ 👀";
+  if (animate) { state.all = true; save(state); $("grid").scrollIntoView({ behavior: "smooth", block: "center" }); await sleep(500); }
+  for (let i = 0; i < gifts.length; i++) {
+    if (i === box) continue;
+    setAmt(i, PRIZES[layout[i]]);
+    if (animate) await sleep(380);
+    gifts[i].classList.add("open", "dim");
+  }
+}
+
+function countUp(to, ms) {
+  const el = $("money");
+  if (!ms) { el.textContent = fmt(to); return; }
+  const t0 = performance.now();
+  (function step(t) {
+    const p = Math.min(1, (t - t0) / ms);
+    el.textContent = fmt(Math.round(to * (1 - Math.pow(1 - p, 3))));
+    if (p < 1) requestAnimationFrame(step);
+  })(t0);
+}
+
+/* ---------- ของลับ: แตะดาว 3 ครั้ง ---------- */
+let taps = 0, tapTimer;
+$("star").addEventListener("click", () => {
+  taps++;
+  clearTimeout(tapTimer);
+  tapTimer = setTimeout(() => (taps = 0), 1200);
+  if (taps >= 3) {
+    taps = 0;
+    const s = $("secret");
+    s.textContent = SECRET_MSG;
+    s.classList.add("show");
+    burst();
+  }
+});
+
+/* ---------- หิมะ ---------- */
+const sc = $("snow"), sx = sc.getContext("2d");
+let flakes = [];
+function sizeSnow() {
+  sc.width = innerWidth; sc.height = innerHeight;
+  flakes = Array.from({ length: Math.min(110, Math.floor(innerWidth / 6)) }, () => ({
+    x: Math.random() * sc.width, y: Math.random() * sc.height,
+    r: Math.random() * 2.6 + .8, v: Math.random() * 1 + .4, w: Math.random() * Math.PI * 2,
+  }));
+}
+sizeSnow(); addEventListener("resize", sizeSnow);
+(function snow() {
+  sx.clearRect(0, 0, sc.width, sc.height);
+  sx.fillStyle = "rgba(255,255,255,.85)";
+  for (const f of flakes) {
+    f.y += f.v; f.w += .02; f.x += Math.sin(f.w) * .5;
+    if (f.y > sc.height + 5) { f.y = -5; f.x = Math.random() * sc.width; }
+    sx.beginPath(); sx.arc(f.x, f.y, f.r, 0, 7); sx.fill();
+  }
+  requestAnimationFrame(snow);
+})();
+
+/* ---------- confetti ---------- */
+const fc = $("fx"), fx = fc.getContext("2d");
+let bits = [], running = false;
+function sizeFx() { fc.width = innerWidth; fc.height = innerHeight; }
+sizeFx(); addEventListener("resize", sizeFx);
+const COLORS = ["#ffd36b", "#e63946", "#2a9d5c", "#4cc9f0", "#fff", "#f72585"];
+function burst() {
+  for (let k = 0; k < 140; k++) {
+    const a = Math.random() * Math.PI * 2, s = Math.random() * 9 + 3;
+    bits.push({ x: innerWidth / 2, y: innerHeight * .45, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 6, g: .22, w: Math.random() * 8 + 4, h: Math.random() * 5 + 3, rot: Math.random() * 6, vr: Math.random() * .4 - .2, c: COLORS[k % COLORS.length], life: 150 });
+  }
+  if (!running) { running = true; requestAnimationFrame(tick); }
+}
+function tick() {
+  fx.clearRect(0, 0, fc.width, fc.height);
+  bits = bits.filter((b) => b.life > 0 && b.y < fc.height + 20);
+  for (const b of bits) {
+    b.vy += b.g; b.x += b.vx; b.y += b.vy; b.vx *= .99; b.rot += b.vr; b.life--;
+    fx.save(); fx.translate(b.x, b.y); fx.rotate(b.rot);
+    fx.globalAlpha = Math.min(1, b.life / 40);
+    fx.fillStyle = b.c; fx.fillRect(-b.w / 2, -b.h / 2, b.w, b.h); fx.restore();
+  }
+  if (bits.length) requestAnimationFrame(tick); else { running = false; fx.clearRect(0, 0, fc.width, fc.height); }
+}
+
+/* ---------- เริ่มต้น: ถ้าเคยเปิดแล้ว ให้โชว์ผลเดิม (เล่นได้ครั้งเดียว) ---------- */
+function show(id) {
+  document.querySelectorAll(".screen").forEach((el) => el.classList.toggle("active", el.id === id));
+  scrollTo(0, 0);
+}
+$("openBtn").addEventListener("click", () => { burst(); show("game"); });
+$("treeSvg").addEventListener("click", () => burst());
+
+const prev = load();
+if (prev && prev.layout) { busy = true; show("game"); reveal(prev, false); } else show("intro");
+</script>
+</body>
+</html>
